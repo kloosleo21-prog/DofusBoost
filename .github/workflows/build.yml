@@ -1,0 +1,28 @@
+name: Compilar DofusBoost EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar PS2EXE
+        shell: pwsh
+        run: Install-Module ps2exe -Scope CurrentUser -Force
+
+      - name: Compilar a .exe
+        shell: pwsh
+        run: |
+          Invoke-ps2exe -inputFile DofusBoost.ps1 -outputFile DofusBoost.exe -noConsole -STA -requireAdmin -title "DofusBoost" -product "DofusBoost" -version "1.0.0.0"
+
+      - name: Subir el .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: DofusBoost
+          path: DofusBoost.exe
